@@ -969,7 +969,6 @@
 		fw_update_app_support;
 		smart_gesture_support;
 		game_switch_support;
-		kernel_grip_support_special;
 		auto_test_need_cal_support;
 
 		/*

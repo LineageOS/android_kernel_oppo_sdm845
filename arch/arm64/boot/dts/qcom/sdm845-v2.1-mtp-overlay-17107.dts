@@ -32,6 +32,12 @@
 	oppo,prjversion = <1 17107>;
 };
 
+&qupv3_se12_i2c {
+	s6sy761_17107@48 {
+		kernel_grip_support_special;
+	};
+};
+
 &cam_sensor_mclk0_active {
 	config {
 		drive-strength = <6>; /* 6 MA */
