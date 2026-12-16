@@ -1621,6 +1621,52 @@ static ssize_t proc_gesture_control_read(struct file *file, char __user *user_bu
     return ret;
 }
 
+/*
+ *    each bit enables or disables the gesture type of its bit number
+ *    bit1: double tap, bit2: up vee, ...
+ */
+static ssize_t proc_gesture_control_indep_write(struct file *file, const char __user *buffer, size_t count, loff_t *ppos)
+{
+    int value = 0;
+    char buf[9] = {0};
+    struct touchpanel_data *ts = PDE_DATA(file_inode(file));
+
+    if (count > 8)
+        return count;
+    if (!ts)
+        return count;
+
+    if (copy_from_user(buf, buffer, count)) {
+        TPD_INFO("%s: read proc input error.\n", __func__);
+        return count;
+    }
+    sscanf(buf, "%d", &value);
+
+    TPD_INFO("%s: value is %x.\n", __func__, value);
+
+    mutex_lock(&ts->mutex);
+    ts->gesture_enable_indep = value;
+    mutex_unlock(&ts->mutex);
+
+    return count;
+}
+
+static ssize_t proc_gesture_control_indep_read(struct file *file, char __user *user_buf, size_t count, loff_t *ppos)
+{
+    int ret = 0;
+    char page[PAGESIZE] = {0};
+    struct touchpanel_data *ts = PDE_DATA(file_inode(file));
+
+    if (!ts)
+        return 0;
+
+    TPD_DEBUG("gesture_enable_indep is: %x\n", ts->gesture_enable_indep);
+    ret = snprintf(page, PAGESIZE - 1, "%x\n", (unsigned int)ts->gesture_enable_indep);
+    ret = simple_read_from_buffer(user_buf, count, ppos, page, strlen(page));
+
+    return ret;
+}
+
 static ssize_t proc_coordinate_read(struct file *file, char __user *user_buf, size_t count, loff_t *ppos)
 {
     int ret = 0;
@@ -1644,6 +1690,13 @@ static ssize_t proc_coordinate_read(struct file *file, char __user *user_buf, si
 static const struct file_operations proc_gesture_control_fops = {
     .write = proc_gesture_control_write,
     .read  = proc_gesture_control_read,
+    .open  = simple_open,
+    .owner = THIS_MODULE,
+};
+
+static const struct file_operations proc_gesture_control_indep_fops = {
+    .write = proc_gesture_control_indep_write,
+    .read  = proc_gesture_control_indep_read,
     .open  = simple_open,
     .owner = THIS_MODULE,
 };
@@ -4063,6 +4116,11 @@ static int init_touchpanel_proc(struct touchpanel_data *ts)
             TPD_INFO("%s: Couldn't create proc entry, %d\n", __func__, __LINE__);
         }
         prEntry_tmp = proc_create_data("coordinate", 0444, prEntry_tp, &proc_coordinate_fops, ts);
+        if (prEntry_tmp == NULL) {
+            ret = -ENOMEM;
+            TPD_INFO("%s: Couldn't create proc entry, %d\n", __func__, __LINE__);
+        }
+        prEntry_tmp = proc_create_data("double_tap_enable_indep", 0666, prEntry_tp, &proc_gesture_control_indep_fops, ts);
         if (prEntry_tmp == NULL) {
             ret = -ENOMEM;
             TPD_INFO("%s: Couldn't create proc entry, %d\n", __func__, __LINE__);
