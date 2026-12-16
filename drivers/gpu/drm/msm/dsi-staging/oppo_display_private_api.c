@@ -528,17 +528,14 @@ int __oppo_display_set_seed(int mode) {
 	return 0;
 }
 
-static ssize_t oppo_display_set_hbm(struct device *dev,
-		struct device_attribute *attr,
-		const char *buf, size_t count) {
+int oppo_display_panel_set_hbm(int mode)
+{
 	struct dsi_display *display = get_main_display();
-	int temp_save = 0;
 	int ret = 0;
 
-	sscanf(buf, "%du", &temp_save);
-	printk(KERN_INFO "%s oppo_display_set_hbm = %d\n", __func__, temp_save);
+	printk(KERN_INFO "%s oppo_display_set_hbm = %d\n", __func__, mode);
 	if (get_oppo_display_power_status() != OPPO_DISPLAY_POWER_ON) {
-		printk(KERN_ERR	 "%s oppo_display_set_hbm = %d, but now display panel status is not on\n", __func__, temp_save);
+		printk(KERN_ERR	 "%s oppo_display_set_hbm = %d, but now display panel status is not on\n", __func__, mode);
 		return -EFAULT;
 	}
 
@@ -546,7 +543,7 @@ static ssize_t oppo_display_set_hbm(struct device *dev,
 		printk(KERN_INFO "oppo_display_set_hbm and main display is null");
 		return -EINVAL;
 	}
-	__oppo_display_set_hbm(temp_save);
+	__oppo_display_set_hbm(mode);
 
 	if((hbm_mode > 0) &&(hbm_mode <= 10)) {
 		ret = dsi_display_hbm_on(get_main_display());
@@ -558,6 +555,21 @@ static ssize_t oppo_display_set_hbm(struct device *dev,
 		pr_err("failed to set hbm status ret=%d", ret);
 		return ret;
 	}
+
+	return 0;
+}
+
+static ssize_t oppo_display_set_hbm(struct device *dev,
+		struct device_attribute *attr,
+		const char *buf, size_t count) {
+	int temp_save = 0;
+	int ret = 0;
+
+	sscanf(buf, "%du", &temp_save);
+
+	ret = oppo_display_panel_set_hbm(temp_save);
+	if (ret)
+		return ret;
 
 	return count;
 }

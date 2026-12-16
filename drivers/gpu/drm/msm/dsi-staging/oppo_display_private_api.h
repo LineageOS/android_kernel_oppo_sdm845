@@ -35,4 +35,9 @@
 #include <linux/init.h>
 #include <drm/drm_mipi_dsi.h>
 #include <linux/dsi_oppo_support.h>
+
+extern int oppo_dimlayer_bl_enable;
+
+int oppo_display_get_hbm_mode(void);
+int oppo_display_panel_set_hbm(int mode);
 #endif /* _OPPO_DISPLAY_PRIVATE_API_H_ */
