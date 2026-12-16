@@ -535,8 +535,10 @@ int oppo_display_panel_set_hbm(int mode)
 
 	printk(KERN_INFO "%s oppo_display_set_hbm = %d\n", __func__, mode);
 	if (get_oppo_display_power_status() != OPPO_DISPLAY_POWER_ON) {
-		printk(KERN_ERR	 "%s oppo_display_set_hbm = %d, but now display panel status is not on\n", __func__, mode);
-		return -EFAULT;
+		/* applied by oppo_dsi_update_hbm_mode() on power on */
+		printk(KERN_INFO "%s oppo_display_set_hbm = %d, display panel status is not on\n", __func__, mode);
+		__oppo_display_set_hbm(mode);
+		return 0;
 	}
 
 	if (!display) {
@@ -572,6 +574,21 @@ static ssize_t oppo_display_set_hbm(struct device *dev,
 		return ret;
 
 	return count;
+}
+
+int oppo_dsi_update_hbm_mode(void)
+{
+	struct dsi_display *display = get_main_display();
+
+	if (!display) {
+		pr_err("failed for: %s %d\n", __func__, __LINE__);
+		return -EINVAL;
+	}
+
+	if ((hbm_mode > 0) && (hbm_mode <= 10))
+		return dsi_display_hbm_on(display);
+
+	return 0;
 }
 
 int oppo_dsi_update_seed_mode(void)

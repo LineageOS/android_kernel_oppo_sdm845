@@ -37,6 +37,7 @@
 
 extern int msm_drm_notifier_call_chain(unsigned long val, void *v);
 extern int oppo_dsi_update_seed_mode(void);
+extern int oppo_dsi_update_hbm_mode(void);
 
 extern int lcd_closebl_flag;
 
@@ -1057,6 +1058,7 @@ int dsi_display_set_power(struct drm_connector *connector,
 			set_oppo_display_scene(OPPO_DISPLAY_NORMAL_SCENE);
 		}
 		oppo_dsi_update_seed_mode();
+		oppo_dsi_update_hbm_mode();
 		set_oppo_display_power_status(OPPO_DISPLAY_POWER_ON);
 		msm_drm_notifier_call_chain(MSM_DRM_EVENT_BLANK,
 					    &notifier_data);
